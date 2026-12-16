@@ -1,20 +1,23 @@
 package com.example.afn_momogi
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.afn_momogi.databinding.FragmentJadwalBinding
+import com.example.afn_momogi.databinding.ItemTimBinding
 import com.example.afn_momogi.jadwal.DaftarTimBottomSheet
+import com.example.afn_momogi.network.PembayaranItem
 import com.example.afn_momogi.network.SupabaseClient
 import com.example.afn_momogi.network.TimItem
+import com.google.android.material.tabs.TabLayout
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -24,6 +27,7 @@ class JadwalFragment : Fragment() {
     private var _binding: FragmentJadwalBinding? = null
     private val binding get() = _binding!!
     private val listTim = mutableListOf<TimItem>()
+    private val listPembayaran = mutableListOf<PembayaranItem>()
     private lateinit var adapter: TimAdapter
 
     override fun onCreateView(
@@ -38,28 +42,75 @@ class JadwalFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Setup RecyclerView untuk Read, Update, Delete tim
-        adapter = TimAdapter(listTim) { item ->
-            showAksiTimDialog(item)
+        binding.tabJadwal.getTabAt(1)?.select()
+        binding.tabJadwal.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab?) {
+                binding.tvJadwalPeriod.text = "Oktober 2026 (${tab?.text ?: "Mendatang"})"
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab?) {}
+            override fun onTabReselected(tab: TabLayout.Tab?) {}
+        })
+
+        binding.btnCariMatch.setOnClickListener {
+            startActivity(Intent(requireContext(), CariMatchActivity::class.java))
         }
+
+        // Klik kartu turnamen -> Halaman 14 Detail Pertandingan
+        binding.cardEvent1.setOnClickListener {
+            bukaDetail("Melayu Champions League", "2 Okt 2026 • 19.00 WIB", "Riau Sport Center", 150000)
+        }
+        binding.cardEvent2.setOnClickListener {
+            bukaDetail("Pekanbaru Futsal Series", "4 Okt 2026 • 20.30 WIB", "Vamos Arena", 120000)
+        }
+
+        // Klik Daftar -> Halaman 15 BottomSheet (bawa info turnamen & biaya)
+        binding.btnDaftar1.setOnClickListener {
+            DaftarTimBottomSheet.newInstance("Melayu Champions League", 150000)
+                .show(parentFragmentManager, "DaftarTimBottomSheet")
+        }
+        binding.btnDaftar2.setOnClickListener {
+            DaftarTimBottomSheet.newInstance("Pekanbaru Futsal Series", 120000)
+                .show(parentFragmentManager, "DaftarTimBottomSheet")
+        }
+
+        adapter = TimAdapter(listTim) { item -> showAksiTimDialog(item) }
         binding.rvTim.layoutManager = LinearLayoutManager(requireContext())
         binding.rvTim.adapter = adapter
 
-        // Refresh list setelah DaftarTimBottomSheet berhasil simpan
         parentFragmentManager.setFragmentResultListener("refresh_tim", viewLifecycleOwner) { _, _ ->
-            loadTim()
+            loadData()
         }
+        loadData()
+    }
 
-        // READ: Muat data tim dari Supabase
-        loadTim()
+    override fun onResume() {
+        super.onResume()
+        loadData()
+    }
 
-        // Klik tombol Daftar -> Munculkan Bottom Sheet (CREATE)
-        binding.btnDaftar1.setOnClickListener {
-            DaftarTimBottomSheet().show(parentFragmentManager, "DaftarTimBottomSheet")
+    private fun bukaDetail(nama: String, jadwal: String, venue: String, biaya: Int) {
+        val intent = Intent(requireContext(), DetailActivity::class.java).apply {
+            putExtra("NAMA", nama)
+            putExtra("JADWAL", jadwal)
+            putExtra("VENUE", venue)
+            putExtra("BIAYA", biaya)
         }
-        binding.btnDaftar2.setOnClickListener {
-            DaftarTimBottomSheet().show(parentFragmentManager, "DaftarTimBottomSheet")
-        }
+        startActivity(intent)
+    }
+
+    private fun loadData() {
+        SupabaseClient.api.getPembayaran().enqueue(object : Callback<List<PembayaranItem>> {
+            override fun onResponse(call: Call<List<PembayaranItem>>, response: Response<List<PembayaranItem>>) {
+                if (response.isSuccessful) {
+                    listPembayaran.clear()
+                    listPembayaran.addAll(response.body() ?: emptyList())
+                }
+                loadTim()
+            }
+            override fun onFailure(call: Call<List<PembayaranItem>>, t: Throwable) {
+                loadTim()
+            }
+        })
     }
 
     private fun loadTim() {
@@ -71,7 +122,6 @@ class JadwalFragment : Fragment() {
                     adapter.notifyDataSetChanged()
                 }
             }
-
             override fun onFailure(call: Call<List<TimItem>>, t: Throwable) {
                 if (isAdded) Toast.makeText(requireContext(), "Gagal muat tim: ${t.message}", Toast.LENGTH_SHORT).show()
             }
@@ -80,14 +130,10 @@ class JadwalFragment : Fragment() {
 
     private fun showAksiTimDialog(item: TimItem) {
         val id = item.id ?: return
-        val opsi = arrayOf("Edit Nama Tim (Update)", "Hapus Tim (Delete)")
         AlertDialog.Builder(requireContext())
             .setTitle(item.nama_tim)
-            .setItems(opsi) { _, which ->
-                when (which) {
-                    0 -> showEditDialog(id, item.nama_tim)
-                    1 -> hapusTim(id)
-                }
+            .setItems(arrayOf("Edit Nama Tim", "Hapus Tim")) { _, which ->
+                if (which == 0) showEditDialog(id, item.nama_tim) else hapusTim(id)
             }
             .show()
     }
@@ -105,13 +151,10 @@ class JadwalFragment : Fragment() {
                         override fun onResponse(call: Call<List<TimItem>>, response: Response<List<TimItem>>) {
                             if (response.isSuccessful) {
                                 Toast.makeText(requireContext(), "Tim diperbarui!", Toast.LENGTH_SHORT).show()
-                                loadTim()
+                                loadData()
                             }
                         }
-
-                        override fun onFailure(call: Call<List<TimItem>>, t: Throwable) {
-                            Toast.makeText(requireContext(), "Error: ${t.message}", Toast.LENGTH_SHORT).show()
-                        }
+                        override fun onFailure(call: Call<List<TimItem>>, t: Throwable) {}
                     })
             }
             .setNegativeButton("Batal", null)
@@ -123,13 +166,10 @@ class JadwalFragment : Fragment() {
             override fun onResponse(call: Call<Void>, response: Response<Void>) {
                 if (response.isSuccessful) {
                     Toast.makeText(requireContext(), "Tim dihapus!", Toast.LENGTH_SHORT).show()
-                    loadTim()
+                    loadData()
                 }
             }
-
-            override fun onFailure(call: Call<Void>, t: Throwable) {
-                Toast.makeText(requireContext(), "Error: ${t.message}", Toast.LENGTH_SHORT).show()
-            }
+            override fun onFailure(call: Call<Void>, t: Throwable) {}
         })
     }
 
@@ -138,27 +178,37 @@ class JadwalFragment : Fragment() {
         _binding = null
     }
 
-    class TimAdapter(
+    inner class TimAdapter(
         private val items: List<TimItem>,
         private val onClick: (TimItem) -> Unit
     ) : RecyclerView.Adapter<TimAdapter.VH>() {
 
-        class VH(view: View) : RecyclerView.ViewHolder(view) {
-            val tv1: TextView = view.findViewById(android.R.id.text1)
-            val tv2: TextView = view.findViewById(android.R.id.text2)
-        }
+        inner class VH(val b: ItemTimBinding) : RecyclerView.ViewHolder(b.root)
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-            val v = LayoutInflater.from(parent.context)
-                .inflate(android.R.layout.simple_list_item_2, parent, false)
-            return VH(v)
+            val b = ItemTimBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+            return VH(b)
         }
 
         override fun onBindViewHolder(holder: VH, position: Int) {
             val item = items[position]
-            holder.tv1.text = item.nama_tim
-            holder.tv2.text = "Kapten: ${item.nama_kapten} • WA: ${item.no_wa}  (Tap untuk Edit/Hapus)"
-            holder.itemView.setOnClickListener { onClick(item) }
+            val belumLunas = listPembayaran.any {
+                it.status != "Lunas" && it.judul.contains(item.nama_tim, ignoreCase = true)
+            }
+
+            holder.b.tvNamaTim.text = item.nama_tim
+            holder.b.tvInfoTim.text = "${item.turnamen ?: "Turnamen"} • PJ: ${item.namaPeserta}"
+            if (belumLunas) {
+                holder.b.tvStatusTim.text = "Menunggu Bayar"
+                holder.b.tvStatusTim.setBackgroundResource(R.drawable.status_chip_bg)
+                holder.b.tvStatusTim.setTextColor(0xFFB78103.toInt())
+            } else {
+                holder.b.tvStatusTim.text = "Terdaftar"
+                holder.b.tvStatusTim.setBackgroundResource(R.drawable.green_chip_bg)
+                holder.b.tvStatusTim.setTextColor(0xFF16865A.toInt())
+            }
+
+            holder.b.root.setOnClickListener { onClick(item) }
         }
 
         override fun getItemCount(): Int = items.size

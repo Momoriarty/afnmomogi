@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_admin_dashboard"
+        android:icon="@drawable/ic_home"
+        android:title="Dashboard" />
+    <item
+        android:id="@+id/nav_admin_kelola"
+        android:icon="@drawable/ic_jadwal"
+        android:title="Kelola" />
+    <item
+        android:id="@+id/nav_admin_qris"
+        android:icon="@drawable/ic_pembayaran"
+        android:title="QRIS &amp; Kas" />
+    <item
+        android:id="@+id/nav_admin_laporan"
+        android:icon="@android:drawable/ic_menu_edit"
+        android:title="Laporan" />
+</menu>

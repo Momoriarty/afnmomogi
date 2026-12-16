@@ -1,10 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#F5F6F8"
+    android:orientation="vertical"
     tools:context=".JadwalFragment">
+
+    <!-- Header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFFFFF"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
+
+        <ImageView
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:contentDescription="Logo"
+            android:src="@drawable/ic_gms_logo" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:text="Jadwal Pertandingan"
+            android:textColor="#17181B"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnCariMatch"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/red_chip_bg"
+            android:contentDescription="Cari"
+            android:padding="8dp"
+            android:src="@android:drawable/ic_menu_search"
+            app:tint="#C62828" />
+    </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -16,339 +55,239 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Tabs -->
-            <LinearLayout
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tabJadwal"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:background="@drawable/rounded_border"
-                android:padding="4dp">
+                android:layout_height="42dp"
+                android:background="@drawable/bg_input_box"
+                app:tabIndicatorColor="#C62828"
+                app:tabSelectedTextColor="#C62828"
+                app:tabTextColor="#72767F">
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_height="32dp"
-                    android:text="Hari Ini"
-                    android:gravity="center"
-                    android:textColor="#72767F"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_height="32dp"
-                    android:text="Mendatang"
-                    android:gravity="center"
-                    android:background="@drawable/red_tab_bg"
-                    android:textColor="#FFFFFF"
-                    android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:layout_height="32dp"
-                    android:text="Selesai"
-                    android:gravity="center"
-                    android:textColor="#72767F"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="16dp"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Oktober 2026"
-                    android:textColor="#17181B" />
+                    android:text="Hari Ini" />
+
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mendatang" />
+
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Selesai" />
+            </com.google.android.material.tabs.TabLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvJadwalPeriod"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Oktober 2026 (Mendatang)"
+                    android:textColor="#17181B"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="3 pertandingan"
-                    android:textSize="12sp"
-                    android:textColor="#72767F" />
+                    android:text="3 turnamen"
+                    android:textColor="#72767F"
+                    android:textSize="11sp" />
             </LinearLayout>
 
-            <!-- Card 1 -->
-            <androidx.cardview.widget.CardView
+            <!-- Card Turnamen 1 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardEvent1"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp">
+                android:layout_marginTop="10dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#E4E6EA"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:background="@drawable/rounded_border"
-                    android:padding="16dp">
+                    android:padding="14dp">
 
                     <LinearLayout
-                        android:orientation="horizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <TextView
                             android:layout_width="0dp"
-                            android:layout_weight="1"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:text="Melayu Champions League"
                             android:textColor="#17181B"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tersedia"
                             android:background="@drawable/green_chip_bg"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="3dp"
+                            android:text="Tersedia"
                             android:textColor="#16865A"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="4dp"
-                            android:textSize="10sp" />
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
                         android:text="2 Okt 2026 • 19.00 WIB"
-                        android:textSize="12sp"
-                        android:layout_marginTop="8dp" />
+                        android:textColor="#72767F"
+                        android:textSize="11sp" />
 
                     <LinearLayout
-                        android:orientation="horizontal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp">
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <TextView
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:text="Riau Sport Center"
-                            android:textSize="12sp" />
+                            android:text="Riau Sport Center • Rp 150.000"
+                            android:textColor="#72767F"
+                            android:textSize="11sp" />
 
-                        <LinearLayout
-                            android:orientation="vertical"
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnDaftar1"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="end">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="4 slot"
-                                android:textSize="10sp" />
-
-                            <Button
-                                android:id="@+id/btnDaftar1"
-                                android:layout_width="wrap_content"
-                                android:layout_height="32dp"
-                                android:text="Daftar"
-                                android:textSize="10sp"
-                                android:backgroundTint="#C62828"
-                                android:textColor="#FFFFFF"
-                                app:cornerRadius="6dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp" />
-                        </LinearLayout>
+                            android:layout_height="34dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="Daftar"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="#C62828"
+                            app:cornerRadius="8dp" />
                     </LinearLayout>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Card 2 -->
-            <androidx.cardview.widget.CardView
+            <!-- Card Turnamen 2 -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardEvent2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp">
+                android:layout_marginTop="10dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#E4E6EA"
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:background="@drawable/rounded_border"
-                    android:padding="16dp">
+                    android:padding="14dp">
 
                     <LinearLayout
-                        android:orientation="horizontal"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <TextView
                             android:layout_width="0dp"
-                            android:layout_weight="1"
                             android:layout_height="wrap_content"
+                            android:layout_weight="1"
                             android:text="Pekanbaru Futsal Series"
                             android:textColor="#17181B"
+                            android:textSize="14sp"
                             android:textStyle="bold" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Tersedia"
                             android:background="@drawable/green_chip_bg"
+                            android:paddingHorizontal="10dp"
+                            android:paddingVertical="3dp"
+                            android:text="Tersedia"
                             android:textColor="#16865A"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="4dp"
-                            android:textSize="10sp" />
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
                         android:text="4 Okt 2026 • 20.30 WIB"
-                        android:textSize="12sp"
-                        android:layout_marginTop="8dp" />
+                        android:textColor="#72767F"
+                        android:textSize="11sp" />
 
                     <LinearLayout
-                        android:orientation="horizontal"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp">
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
                         <TextView
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:text="Vamos Arena"
-                            android:textSize="12sp" />
+                            android:text="Vamos Arena • Rp 120.000"
+                            android:textColor="#72767F"
+                            android:textSize="11sp" />
 
-                        <LinearLayout
-                            android:orientation="vertical"
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnDaftar2"
                             android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="end">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="2 slot"
-                                android:textSize="10sp" />
-
-                            <Button
-                                android:id="@+id/btnDaftar2"
-                                android:layout_width="wrap_content"
-                                android:layout_height="32dp"
-                                android:text="Daftar"
-                                android:textSize="10sp"
-                                android:backgroundTint="#C62828"
-                                android:textColor="#FFFFFF"
-                                app:cornerRadius="6dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp" />
-                        </LinearLayout>
+                            android:layout_height="34dp"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="Daftar"
+                            android:textColor="#FFFFFF"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:backgroundTint="#C62828"
+                            app:cornerRadius="8dp" />
                     </LinearLayout>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Card 3 -->
-            <androidx.cardview.widget.CardView
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Status Tim Saya (Supabase)"
+                android:textColor="#17181B"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvTim"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:background="@drawable/rounded_border"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:orientation="horizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:text="Garuda Community Cup"
-                            android:textColor="#17181B"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Penuh"
-                            android:background="@drawable/red_chip_bg"
-                            android:textColor="#C62828"
-                            android:paddingHorizontal="8dp"
-                            android:paddingVertical="4dp"
-                            android:textSize="10sp" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="8 Okt 2026 • 18.45 WIB"
-                        android:textSize="12sp"
-                        android:layout_marginTop="8dp" />
-
-                    <LinearLayout
-                        android:orientation="horizontal"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_weight="1"
-                            android:layout_height="wrap_content"
-                            android:text="Gelanggang Remaja"
-                            android:textSize="12sp" />
-
-                        <LinearLayout
-                            android:orientation="vertical"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="end">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="0 slot"
-                                android:textSize="10sp" />
-
-                            <Button
-                                android:layout_width="wrap_content"
-                                android:layout_height="32dp"
-                                android:text="Daftar"
-                                android:textSize="10sp"
-                                android:backgroundTint="#E4E6EA"
-                                android:textColor="#72767F"
-                                app:cornerRadius="6dp"
-                                android:insetTop="0dp"
-                                android:insetBottom="0dp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Tim Terdaftar (Supabase)"
-            android:textStyle="bold"
-            android:layout_marginTop="20dp" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvTim"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:nestedScrollingEnabled="false"
-            android:layout_marginTop="8dp" />
+                android:layout_marginTop="8dp"
+                android:nestedScrollingEnabled="false" />
         </LinearLayout>
     </ScrollView>
-
-</FrameLayout>
+</LinearLayout>
