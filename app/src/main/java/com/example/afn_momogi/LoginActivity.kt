@@ -121,8 +121,8 @@ class LoginActivity : AppCompatActivity() {
         }
 
         Toast.makeText(this, "Login berhasil ($role)", Toast.LENGTH_SHORT).show()
-        // TODO: Nanti saat halaman 19-22 dibuat, arahkan role "Admin Panitia" ke AdminMainActivity
-        startActivity(Intent(this, MainActivity::class.java))
+        val tujuan = if (role == "Admin Panitia") AdminActivity::class.java else MainActivity::class.java
+        startActivity(Intent(this, tujuan))
         finishAffinity()
     }
 }

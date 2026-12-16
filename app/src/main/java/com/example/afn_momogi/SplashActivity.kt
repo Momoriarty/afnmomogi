@@ -17,7 +17,9 @@ class SplashActivity : AppCompatActivity() {
             val isLoggedIn = sharedPref.getBoolean("isLoggedIn", false)
             val hasSeenOnboarding = sharedPref.getBoolean("hasSeenOnboarding", false)
 
+            val role = sharedPref.getString("role", "Peserta")
             val targetIntent = when {
+                isLoggedIn && role == "Admin Panitia" -> Intent(this, AdminActivity::class.java)
                 isLoggedIn -> Intent(this, MainActivity::class.java)
                 !hasSeenOnboarding -> Intent(this, OnboardingActivity::class.java)
                 else -> Intent(this, LoginActivity::class.java)

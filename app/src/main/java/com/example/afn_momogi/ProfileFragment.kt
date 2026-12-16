@@ -65,8 +65,10 @@ class ProfileFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Muat foto profil terakhir jika pernah diambil
+        // Muat nama & foto profil terakhir
         val sharedPref = requireContext().getSharedPreferences("GmsPrefs", Context.MODE_PRIVATE)
+        val namaUser = sharedPref.getString("nama", "Arifin")?.takeIf { it.isNotBlank() } ?: "Arifin"
+        binding.tvProfileNama.text = namaUser
         val savedPhotoUri = sharedPref.getString("profile_photo_uri", null)
         if (!savedPhotoUri.isNullOrEmpty()) {
             try {

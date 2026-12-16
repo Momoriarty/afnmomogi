@@ -28,7 +28,7 @@ class CariMatchActivity : AppCompatActivity() {
     private var selectedTag = "Semua"
     private var keyword = ""
 
-    private val allMatches = listOf(
+    private val allMatches = mutableListOf(
         MatchTournament("Melayu Champions League", "Kompetitif", "2 Okt • 19.00 WIB", "Riau Sport Center", "Rp 150.000", "Tersedia"),
         MatchTournament("Pekanbaru Futsal Series", "Kompetitif", "4 Okt • 20.30 WIB", "Vamos Arena", "Rp 120.000", "Tersedia"),
         MatchTournament("Riau Sparring Night", "Sparring", "6 Okt • 21.00 WIB", "Arena Futsal PCR", "Rp 80.000", "Tersedia"),
@@ -43,6 +43,20 @@ class CariMatchActivity : AppCompatActivity() {
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         binding.toolbar.setNavigationOnClickListener { finish() }
+
+        // Sinkronkan event baru yang ditambah Admin dari GmsPrefs
+        val extraEvents = getSharedPreferences("GmsPrefs", MODE_PRIVATE)
+            .getStringSet("admin_events_extra", emptySet()) ?: emptySet()
+        extraEvents.forEach { raw ->
+            val parts = raw.split(" • ")
+            val namaEv = parts.getOrNull(0) ?: return@forEach
+            val biayaRaw = parts.getOrNull(1)?.replace("[^0-9]".toRegex(), "")?.toIntOrNull() ?: 150000
+            val fmtBiaya = java.text.NumberFormat.getIntegerInstance(java.util.Locale("id", "ID")).format(biayaRaw)
+            val venue = parts.getOrNull(2) ?: "Arena Futsal PCR"
+            if (allMatches.none { it.name == namaEv }) {
+                allMatches.add(0, MatchTournament(namaEv, "Kompetitif", "12 Okt • 19.00 WIB", venue, "Rp $fmtBiaya", "Tersedia"))
+            }
+        }
 
         binding.rvMatchSearch.layoutManager = LinearLayoutManager(this)
         updateList()
@@ -102,8 +116,14 @@ class CariMatchActivity : AppCompatActivity() {
             }
 
             holder.b.btnDetail.setOnClickListener {
-                // TODO Batch 13-18: ganti ke DetailPertandinganActivity
-                Toast.makeText(this@CariMatchActivity, "Detail: ${m.name} (${m.fee})", Toast.LENGTH_SHORT).show()
+                val biayaInt = m.fee.replace("[^0-9]".toRegex(), "").toIntOrNull() ?: 150000
+                val intent = android.content.Intent(this@CariMatchActivity, DetailActivity::class.java).apply {
+                    putExtra("NAMA", m.name)
+                    putExtra("JADWAL", m.datetime)
+                    putExtra("VENUE", m.venue)
+                    putExtra("BIAYA", biayaInt)
+                }
+                startActivity(intent)
             }
         }
 

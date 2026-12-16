@@ -53,17 +53,35 @@ class ForgotPasswordActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            if (otp != "4829") {
+                Toast.makeText(this, "Kode OTP salah! Masukkan kode simulasi: 4829", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             binding.btnVerifyReset.isEnabled = false
             SupabaseClient.api.updateUserByEmail("eq.$email", mapOf("password" to newPass))
                 .enqueue(object : Callback<List<UserRequest>> {
                     override fun onResponse(call: Call<List<UserRequest>>, response: Response<List<UserRequest>>) {
                         binding.btnVerifyReset.isEnabled = true
-                        simpanDanKembali(email, newPass)
+                        val updatedRows = response.body()
+                        val localEmail = getSharedPreferences("GmsPrefs", Context.MODE_PRIVATE).getString("email", "")
+                        if (response.isSuccessful && !updatedRows.isNullOrEmpty()) {
+                            simpanDanKembali(email, newPass)
+                        } else if (localEmail.equals(email, ignoreCase = true)) {
+                            simpanDanKembali(email, newPass)
+                        } else {
+                            Toast.makeText(this@ForgotPasswordActivity, "Email belum terdaftar! Silakan daftar akun dulu.", Toast.LENGTH_LONG).show()
+                        }
                     }
 
                     override fun onFailure(call: Call<List<UserRequest>>, t: Throwable) {
                         binding.btnVerifyReset.isEnabled = true
-                        simpanDanKembali(email, newPass)
+                        val localEmail = getSharedPreferences("GmsPrefs", Context.MODE_PRIVATE).getString("email", "")
+                        if (localEmail.equals(email, ignoreCase = true)) {
+                            simpanDanKembali(email, newPass)
+                        } else {
+                            Toast.makeText(this@ForgotPasswordActivity, "Gagal cek akun: ${t.message}", Toast.LENGTH_SHORT).show()
+                        }
                     }
                 })
         }
