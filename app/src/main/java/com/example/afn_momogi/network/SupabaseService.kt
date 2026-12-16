@@ -4,10 +4,16 @@ import retrofit2.Call
 import retrofit2.http.*
 
 interface SupabaseService {
-    // --- USERS (REGISTER) ---
+    // --- USERS (REGISTER, LOGIN ROLE CHECK & RESET PASSWORD) ---
     @POST("users")
     fun registerUser(@Body user: UserRequest): Call<List<UserRequest>>
-
+    @GET("users")
+    fun findUser(@Query("or") orFilter: String): Call<List<UserRequest>>
+    @PATCH("users")
+    fun updateUserByEmail(
+        @Query("email") emailFilter: String,
+        @Body data: Map<String, String>
+    ): Call<List<UserRequest>>
     // --- CRUD TIM ---
     @GET("tim?order=id.desc")
     fun getTim(): Call<List<TimItem>>
@@ -39,4 +45,6 @@ interface SupabaseService {
 
     @DELETE("pembayaran")
     fun deletePembayaran(@Query("id") idFilter: String): Call<Void>
+
+
 }

@@ -23,11 +23,46 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="16dp"
                 android:text="PROFIL DEVELOPER"
                 android:textColor="#17181B"
                 android:textSize="20sp"
                 android:textStyle="bold" />
+
+            <!-- Bingkai Foto Profil Bulat -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="110dp"
+                android:layout_height="110dp"
+                app:cardCornerRadius="55dp"
+                app:cardElevation="3dp"
+                app:strokeColor="#C62828"
+                app:strokeWidth="2dp">
+
+                <ImageView
+                    android:id="@+id/ivProfilePhoto"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#E0E0E0"
+                    android:contentDescription="Foto Profil"
+                    android:scaleType="centerCrop"
+                    android:src="@mipmap/ic_launcher" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Tombol Ambil Foto Kamera -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCapturePhoto"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="20dp"
+                android:text="Ambil Foto Profil"
+                android:textColor="#C62828"
+                app:cornerRadius="12dp"
+                app:icon="@android:drawable/ic_menu_camera"
+                app:iconTint="#C62828"
+                app:strokeColor="#C62828"
+                app:strokeWidth="1.5dp" />
 
             <!-- Kartu Biodata Putih -->
             <com.google.android.material.card.MaterialCardView

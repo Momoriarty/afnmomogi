@@ -9,6 +9,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.afn_momogi.databinding.ActivityVerifikasiBinding
+import com.example.afn_momogi.network.SupabaseClient
+import com.example.afn_momogi.network.UserRequest
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 
 class VerifikasiActivity : AppCompatActivity() {
 
@@ -26,7 +31,6 @@ class VerifikasiActivity : AppCompatActivity() {
             insets
         }
 
-        // 1. Ambil data dari SharedPreferences
         val sharedPref = getSharedPreferences("GmsPrefs", Context.MODE_PRIVATE)
         val nama = sharedPref.getString("nama", "") ?: ""
         val email = sharedPref.getString("email", "") ?: ""
@@ -36,33 +40,29 @@ class VerifikasiActivity : AppCompatActivity() {
         val password = sharedPref.getString("password", "") ?: ""
         val confirmPassword = sharedPref.getString("confirmPassword", "") ?: ""
 
-        // 2. Tampilkan isian data ke layar
-        binding.tvNama.text = "Nama: $nama"
+        binding.tvNama.text = "Nama Lengkap: $nama"
         binding.tvEmail.text = "Email: $email"
         binding.tvTanggalLahir.text = "Tanggal Lahir: $tanggalLahir"
         binding.tvJenisKelamin.text = "Jenis Kelamin: $jenisKelamin"
         binding.tvUsername.text = "Username: $username"
-        binding.tvPassword.text = "Password: $password"
-        binding.tvConfirmPassword.text = "Confirm Password: $confirmPassword"
+        binding.tvPassword.text = "Password: ${"*".repeat(password.length.coerceAtLeast(6))}"
+        binding.tvConfirmPassword.text = "Konfirmasi: Cocok"
+        binding.tvRole.text = "Role Akun: Peserta (Otomatis)"
 
-        // 3. Tombol Kembali: Menuju halaman registrasi untuk memperbaiki isian
-        binding.btnKembali.setOnClickListener {
-            finish()
-        }
+        binding.btnKembali.setOnClickListener { finish() }
 
-        // 4. Tombol Submit: Melakukan validasi data di SharedPreferences
         binding.btnSubmit.setOnClickListener {
             if (nama.isEmpty() || email.isEmpty() || tanggalLahir.isEmpty() ||
-                jenisKelamin.isEmpty() || username.isEmpty() || password.isEmpty() || confirmPassword.isEmpty()) {
+                jenisKelamin.isEmpty() || username.isEmpty() || password.isEmpty()
+            ) {
                 Toast.makeText(this, "Data tidak boleh ada yang kosong!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            if (password != confirmPassword) {
-                Toast.makeText(this, "Password dan Confirm Password tidak cocok!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
 
-            val user = com.example.afn_momogi.network.UserRequest(
+            binding.btnSubmit.isEnabled = false
+            binding.btnSubmit.text = "Menyimpan..."
+
+            val user = UserRequest(
                 nama = nama,
                 email = email,
                 tanggal_lahir = tanggalLahir,
@@ -71,26 +71,31 @@ class VerifikasiActivity : AppCompatActivity() {
                 password = password
             )
 
-            com.example.afn_momogi.network.SupabaseClient.api.registerUser(user)
-                .enqueue(object : retrofit2.Callback<List<com.example.afn_momogi.network.UserRequest>> {
-                    override fun onResponse(
-                        call: retrofit2.Call<List<com.example.afn_momogi.network.UserRequest>>,
-                        response: retrofit2.Response<List<com.example.afn_momogi.network.UserRequest>>
-                    ) {
-                        if (response.isSuccessful) {
-                            sharedPref.edit().putBoolean("isLoggedIn", true).apply()
-                            Toast.makeText(this@VerifikasiActivity, "Registrasi Berhasil ke Supabase!", Toast.LENGTH_LONG).show()
-                            startActivity(Intent(this@VerifikasiActivity, MainActivity::class.java))
-                            finishAffinity()
-                        } else {
-                            Toast.makeText(this@VerifikasiActivity, "Gagal: ${response.code()}", Toast.LENGTH_SHORT).show()
-                        }
-                    }
+            SupabaseClient.api.registerUser(user).enqueue(object : Callback<List<UserRequest>> {
+                override fun onResponse(call: Call<List<UserRequest>>, response: Response<List<UserRequest>>) {
+                    binding.btnSubmit.isEnabled = true
+                    binding.btnSubmit.text = "Submit ke Supabase"
 
-                    override fun onFailure(call: retrofit2.Call<List<com.example.afn_momogi.network.UserRequest>>, t: Throwable) {
-                        Toast.makeText(this@VerifikasiActivity, "Error: ${t.message}", Toast.LENGTH_SHORT).show()
+                    if (response.isSuccessful) {
+                        sharedPref.edit()
+                            .putBoolean("isLoggedIn", true)
+                            .putBoolean("hasSeenOnboarding", true)
+                            .putString("role", "Peserta")
+                            .apply()
+                        Toast.makeText(this@VerifikasiActivity, "Registrasi Peserta berhasil ke Supabase!", Toast.LENGTH_LONG).show()
+                        startActivity(Intent(this@VerifikasiActivity, MainActivity::class.java))
+                        finishAffinity()
+                    } else {
+                        Toast.makeText(this@VerifikasiActivity, "Gagal Supabase: ${response.code()}", Toast.LENGTH_SHORT).show()
                     }
-                })
+                }
+
+                override fun onFailure(call: Call<List<UserRequest>>, t: Throwable) {
+                    binding.btnSubmit.isEnabled = true
+                    binding.btnSubmit.text = "Submit ke Supabase"
+                    Toast.makeText(this@VerifikasiActivity, "Error: ${t.message}", Toast.LENGTH_SHORT).show()
+                }
+            })
         }
     }
 }

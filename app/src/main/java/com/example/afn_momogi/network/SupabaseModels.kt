@@ -7,7 +7,8 @@ data class UserRequest(
     val tanggal_lahir: String,
     val jenis_kelamin: String,
     val username: String,
-    val password: String
+    val password: String,
+    val role: String? = null
 )
 
 data class TimItem(

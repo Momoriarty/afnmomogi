@@ -1,6 +1,9 @@
 package com.example.afn_momogi
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.viewpager2.widget.ViewPager2
 import com.example.afn_momogi.databinding.ActivityOnboardingBinding
@@ -12,18 +15,18 @@ class OnboardingActivity : AppCompatActivity() {
     private val onboardingList = listOf(
         OnboardingItem(
             "Garuda Melayu Futsal",
-            "Platform manajemen turnamen futsal modern di Riau. Cepat, transparan, dan terpercaya.",
-            android.R.drawable.ic_menu_compass
+            "Platform manajemen liga dan turnamen futsal modern di Riau. Cepat, transparan, dan terpercaya.",
+            R.drawable.ic_home
         ),
         OnboardingItem(
             "Live Score & Klasemen",
-            "Pantau skor pertandingan dan perolehan poin tim secara real-time tanpa ketinggalan momen.",
-            android.R.drawable.ic_menu_today
+            "Pantau skor pertandingan, jadwal liga, dan peringkat klasemen tim secara real-time.",
+            R.drawable.ic_jadwal
         ),
         OnboardingItem(
-            "Registrasi Tim Praktis",
-            "Daftarkan squad tim futsalmu dan kelola pembayaran turnamen langsung dari aplikasi.",
-            android.R.drawable.ic_menu_myplaces
+            "Daftar & Bayar Otomatis",
+            "Daftarkan tim futsalmu, tagihan otomatis terbuat, dan langsung terdaftar setelah pembayaran QRIS lunas.",
+            R.drawable.ic_pembayaran
         )
     )
 
@@ -32,6 +35,9 @@ class OnboardingActivity : AppCompatActivity() {
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        val isLoggedIn = getSharedPreferences("GmsPrefs", Context.MODE_PRIVATE)
+            .getBoolean("isLoggedIn", false)
+
         val adapter = OnboardingAdapter(onboardingList)
         binding.vpOnboarding.adapter = adapter
         binding.dotsIndicator.attachTo(binding.vpOnboarding)
@@ -39,12 +45,13 @@ class OnboardingActivity : AppCompatActivity() {
         binding.vpOnboarding.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
-                if (position == onboardingList.size - 1) {
-                    binding.btnNext.text = "Selesai"
-                    binding.btnSkip.visibility = android.view.View.INVISIBLE
-                } else {
-                    binding.btnNext.text = "Lanjut"
-                    binding.btnSkip.visibility = android.view.View.VISIBLE
+                binding.tvSlideCounter.text = "Slide ${position + 1} / ${onboardingList.size}"
+                val isLast = position == onboardingList.size - 1
+                binding.btnSkip.visibility = if (isLast) View.INVISIBLE else View.VISIBLE
+                binding.btnNext.text = when {
+                    isLast && isLoggedIn -> "Kembali ke Profil"
+                    isLast -> "Mulai Sekarang"
+                    else -> "Lanjut"
                 }
             }
         })
@@ -53,12 +60,26 @@ class OnboardingActivity : AppCompatActivity() {
             if (binding.vpOnboarding.currentItem + 1 < onboardingList.size) {
                 binding.vpOnboarding.currentItem += 1
             } else {
-                finish() // Menutup Onboarding dan kembali ke Profile
+                selesaiOnboarding(isLoggedIn)
             }
         }
 
         binding.btnSkip.setOnClickListener {
-            finish() // Menutup Onboarding dan kembali ke Profile
+            selesaiOnboarding(isLoggedIn)
+        }
+    }
+
+    private fun selesaiOnboarding(isLoggedIn: Boolean) {
+        getSharedPreferences("GmsPrefs", Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean("hasSeenOnboarding", true)
+            .apply()
+
+        if (isLoggedIn) {
+            finish()
+        } else {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
         }
     }
 }

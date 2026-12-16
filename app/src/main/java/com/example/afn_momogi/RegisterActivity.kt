@@ -29,25 +29,26 @@ class RegisterActivity : AppCompatActivity() {
         binding.btnSelanjutnya.setOnClickListener {
             val nama = binding.etNama.text.toString().trim()
             val email = binding.etEmail.text.toString().trim()
+            val username = binding.etUsername.text.toString().trim()
+            val password = binding.etPassword.text.toString()
+            val confirmPassword = binding.etConfirmPassword.text.toString()
 
-            // Ambil tanggal dari DatePicker
             val day = binding.datePicker.dayOfMonth
             val month = binding.datePicker.month + 1
             val year = binding.datePicker.year
             val tanggalLahir = "$day/$month/$year"
 
-            // Ambil jenis kelamin dari RadioButton yang dipilih
             val selectedGenderId = binding.rgJenisKelamin.checkedRadioButtonId
             val selectedGenderButton = binding.root.findViewById<RadioButton>(selectedGenderId)
             val jenisKelamin = selectedGenderButton?.text?.toString() ?: ""
 
-            val username = binding.etUsername.text.toString().trim()
-            val password = binding.etPassword.text.toString()
-            val confirmPassword = binding.etConfirmPassword.text.toString()
-
+            if (nama.isEmpty() || email.isEmpty() || username.isEmpty() || password.isEmpty()) {
+                Toast.makeText(this, "Semua kolom wajib diisi!", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
             if (password != confirmPassword) {
-                Toast.makeText(this, "Password dan Confirm Password tidak cocok!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Password dan Konfirmasi Password tidak cocok!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -60,12 +61,11 @@ class RegisterActivity : AppCompatActivity() {
                 putString("username", username)
                 putString("password", password)
                 putString("confirmPassword", confirmPassword)
+                putString("role", "Peserta")
                 apply()
             }
 
-            // 3. Pindah ke VerifikasiActivity
-            val intent = Intent(this, VerifikasiActivity::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, VerifikasiActivity::class.java))
         }
     }
 }
